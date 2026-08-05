@@ -1,6 +1,6 @@
 /* ==========================================================================
    μLearn SBC Campus Main Hub Engine
-   2D Top-Down RPG Map with Building Portals and Proximity Prompts
+   2D Top-Down RPG Village with Wooden Hanging Signs & Floating Prompts
    ========================================================================== */
 
 class CampusHub {
@@ -14,7 +14,7 @@ class CampusHub {
     this.bgLoaded = false;
     this.bgImage.onload = () => { this.bgLoaded = true; };
 
-    // Reduced Player Speed for smooth precision control (1.8)
+    // Player Object
     this.player = {
       x: 480,
       y: 360,
@@ -22,8 +22,7 @@ class CampusHub {
       h: 32,
       speed: 1.8,
       direction: 'down',
-      isMoving: false,
-      animFrame: 0
+      isMoving: false
     };
 
     // Mentor Elder Developer NPC Position
@@ -32,14 +31,14 @@ class CampusHub {
       y: 220,
       w: 36,
       h: 44,
-      name: 'μLearn SBC Mentor'
+      name: 'μLearn Mentor'
     };
 
-    // Buildings & Glowing Portals
+    // Buildings & Wooden Signposts
     this.buildings = [
       {
         id: 'web_dev',
-        name: '🌐 Web Development LC',
+        name: 'WEB DEV LC',
         x: 160,
         y: 120,
         w: 180,
@@ -47,12 +46,11 @@ class CampusHub {
         portalX: 250,
         portalY: 270,
         portalRadius: 36,
-        color: '#00d2ff',
-        description: 'Master HTML, CSS, JS & Modern Web Frameworks!'
+        color: '#00f0ff'
       },
       {
         id: 'game_dev',
-        name: '🎮 Game Development LC',
+        name: 'GAME DEV LC',
         x: 620,
         y: 120,
         w: 180,
@@ -60,8 +58,7 @@ class CampusHub {
         portalX: 710,
         portalY: 270,
         portalRadius: 36,
-        color: '#9d4edd',
-        description: 'Create 2D/3D games with Unity, Godot & Pygame!'
+        color: '#a855f7'
       }
     ];
 
@@ -147,12 +144,16 @@ class CampusHub {
     const mentorDist = Math.hypot((p.x + p.w / 2) - (this.mentorNPC.x + 18), (p.y + p.h / 2) - (this.mentorNPC.y + 20));
     this.activeNPC = (mentorDist < 45) ? this.mentorNPC : null;
 
-    // Update Proximity UI Prompts
+    // Update Floating Proximity UI Prompt Position & Text
     const promptEl = document.getElementById('hub-prompt');
     const promptTextEl = document.getElementById('prompt-text');
 
     if (this.activePortal) {
-      if (promptEl) promptEl.classList.remove('hidden');
+      if (promptEl) {
+        promptEl.classList.remove('hidden');
+        promptEl.style.left = `${this.activePortal.portalX}px`;
+        promptEl.style.top = `${this.activePortal.portalY - 30}px`;
+      }
       if (promptTextEl) promptTextEl.textContent = `Enter ${this.activePortal.name}`;
       
       if (input.onPress('e') || input.onPress('enter')) {
@@ -160,7 +161,11 @@ class CampusHub {
         if (this.onEnterBuilding) this.onEnterBuilding(this.activePortal.id);
       }
     } else if (this.activeNPC) {
-      if (promptEl) promptEl.classList.remove('hidden');
+      if (promptEl) {
+        promptEl.classList.remove('hidden');
+        promptEl.style.left = `${this.mentorNPC.x + 18}px`;
+        promptEl.style.top = `${this.mentorNPC.y - 20}px`;
+      }
       if (promptTextEl) promptTextEl.textContent = `Talk to ${this.activeNPC.name}`;
       
       if (input.onPress('e') || input.onPress('enter')) {
@@ -183,11 +188,11 @@ class CampusHub {
       this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
     }
 
-    // Draw Building Glowing Portals
+    // Draw Building Portals & Wooden Hanging Signposts
     for (let b of this.buildings) {
       const pulse = Math.sin(Date.now() / 300) * 4;
       
-      // Portal Outer Ring
+      // Portal Glowing Ring
       this.ctx.save();
       this.ctx.fillStyle = b.color;
       this.ctx.globalAlpha = 0.25;
@@ -195,28 +200,44 @@ class CampusHub {
       this.ctx.arc(b.portalX, b.portalY, b.portalRadius + pulse, 0, Math.PI * 2);
       this.ctx.fill();
 
-      // Portal Inner Core
       this.ctx.globalAlpha = 0.65;
       this.ctx.beginPath();
       this.ctx.arc(b.portalX, b.portalY, b.portalRadius - 8, 0, Math.PI * 2);
       this.ctx.fill();
       this.ctx.restore();
 
-      // Building Label Badge
-      this.ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
-      this.ctx.fillRect(b.x - 10, b.y - 30, b.w + 20, 24);
-      this.ctx.strokeStyle = b.color;
-      this.ctx.lineWidth = 2;
-      this.ctx.strokeRect(b.x - 10, b.y - 30, b.w + 20, 24);
+      // Wooden Hanging Signpost
+      const signW = 140;
+      const signH = 26;
+      const signX = b.x + b.w / 2 - signW / 2;
+      const signY = b.y - 35;
 
-      this.ctx.fillStyle = '#ffffff';
+      // Hanging Rope Strings
+      this.ctx.strokeStyle = '#24140e';
+      this.ctx.lineWidth = 2;
+      this.ctx.beginPath();
+      this.ctx.moveTo(signX + 20, signY);
+      this.ctx.lineTo(signX + 20, signY - 12);
+      this.ctx.moveTo(signX + signW - 20, signY);
+      this.ctx.lineTo(signX + signW - 20, signY - 12);
+      this.ctx.stroke();
+
+      // Wooden Board
+      this.ctx.fillStyle = '#5c3826';
+      this.ctx.fillRect(signX, signY, signW, signH);
+      this.ctx.strokeStyle = '#3a2218';
+      this.ctx.lineWidth = 3;
+      this.ctx.strokeRect(signX, signY, signW, signH);
+
+      // Sign Title Text
+      this.ctx.fillStyle = '#ffcb47';
       this.ctx.font = '10px "Press Start 2P", monospace';
       this.ctx.textAlign = 'center';
-      this.ctx.fillText(b.name, b.x + b.w / 2, b.y - 14);
+      this.ctx.fillText(b.name, signX + signW / 2, signY + 17);
     }
 
     // Draw Mentor Elder Developer NPC
-    PixelSprites.drawMentor(this.ctx, this.mentorNPC.x, this.mentorNPC.y, this.mentorNPC.w, this.mentorNPC.h);
+    PixelSprites.drawPixelMentorPortrait(this.ctx, this.mentorNPC.x, this.mentorNPC.y, 40);
 
     // Draw Player Character (Coral Horned Rune Knight)
     PixelSprites.drawPlayer(

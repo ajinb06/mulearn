@@ -1,6 +1,6 @@
 /* ==========================================================================
    μLearn SBC RPG Typewriter Dialogue Engine
-   Handles story line dialogues, sound triggers, and line transitions.
+   Stardew Valley / Pokémon style dialogue renderer with 16-bit mentor portrait.
    ========================================================================== */
 
 class DialogueEngine {
@@ -8,8 +8,8 @@ class DialogueEngine {
     this.dialogueQueue = [
       "Welcome to μLearn Sree Buddha College!",
       "I'm your Lead Developer Mentor at Sree Buddha College of Engineering.",
-      "Here, learning isn't just about reading documentation — it's about building & playing!",
-      "Explore our Campus Hub to discover the Web Development & Game Development Learning Circles.",
+      "Here, learning isn't just reading docs — it's about building & playing!",
+      "Explore our Village Hub to discover the Web Dev & Game Dev Learning Circles.",
       "Complete their mini-games or fast-track directly to join our official WhatsApp communities!",
       "Are you ready to start your journey?"
     ];
@@ -25,7 +25,20 @@ class DialogueEngine {
     }
     this.onCompleteCallback = onComplete;
     this.currentLineIdx = 0;
+
+    // Draw 16-Bit Mentor Pixel Portrait on Canvas
+    this.renderAvatar();
+
     this.showCurrentLine();
+  }
+
+  renderAvatar() {
+    const avatarCanvas = document.getElementById('canvas-dialogue-avatar');
+    if (avatarCanvas && window.PixelSprites) {
+      const ctx = avatarCanvas.getContext('2d');
+      ctx.clearRect(0, 0, avatarCanvas.width, avatarCanvas.height);
+      PixelSprites.drawPixelMentorPortrait(ctx, 0, 0, 80);
+    }
   }
 
   startSequence(onComplete) {

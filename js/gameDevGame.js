@@ -1,7 +1,7 @@
 /* ==========================================================================
    μLearn SBC Game Dev LC Mini-Game (2D Celeste-Style Platformer)
-   Clean mountain background, responsive jump physics (-11.5) 
-   and precision player speed (3.0)!
+   Parallax background scrolling, particle dust/sparkle effects, 
+   animated gold coins, and moving platform physics!
    ========================================================================== */
 
 class GameDevPlatformer {
@@ -16,28 +16,31 @@ class GameDevPlatformer {
     this.bgImage.onload = () => { this.bgLoaded = true; };
 
     this.player = null;
+    this.particles = [];
+    this.floatingTexts = [];
 
-    // Clean Platform Layout & Heights [x, y, w, h]
+    // Clean Platform Layout & Heights [x, y, w, h, isMoving]
     this.platforms = [
-      { x: 0, y: 480, w: 960, h: 60 },     // Ground Floor
-      { x: 100, y: 400, w: 150, h: 20 },   // 1st Platform (Easily reachable from ground!)
-      { x: 280, y: 310, w: 150, h: 20 },   // 2nd Platform
-      { x: 470, y: 220, w: 150, h: 20 },   // 3rd Platform
-      { x: 680, y: 140, w: 220, h: 20 },   // 4th Platform (High Finish Flag Island)
-      { x: 440, y: 400, w: 130, h: 20 }    // Lower Step Platform over Ground Spikes
+      { x: 0, y: 480, w: 960, h: 60, isGrass: true },        // Ground Floor
+      { x: 90, y: 400, w: 140, h: 20, isGrass: true },       // 1st Platform
+      { x: 270, y: 310, w: 140, h: 20, isGrass: true },       // 2nd Platform
+      { x: 460, y: 220, w: 140, h: 20, isGrass: true },       // 3rd Platform
+      { x: 670, y: 140, w: 230, h: 20, isGrass: true },       // High Finish Flag Island
+      // Moving Platform over Spike Gap
+      { x: 300, y: 410, w: 110, h: 18, isMoving: true, minX: 250, maxX: 420, speedX: 1.2, dir: 1 }
     ];
 
     // Spike Hazards on Ground [x, y, w, h]
     this.spikes = [
-      { x: 280, y: 460, w: 40, h: 20 },
-      { x: 600, y: 460, w: 60, h: 20 }
+      { x: 260, y: 460, w: 50, h: 20 },
+      { x: 580, y: 460, w: 60, h: 20 }
     ];
 
-    this.gems = [];
-    this.finishGate = { x: 830, y: 92, w: 32, h: 48 };
+    this.coins = [];
+    this.finishGate = { x: 840, y: 92, w: 32, h: 48 };
     this.score = 0;
-    this.collectedGems = 0;
-    this.totalGems = 6;
+    this.collectedCoins = 0;
+    this.totalCoins = 6;
     this.lives = 3;
     this.isRunning = false;
     this.animLoop = null;
@@ -57,11 +60,13 @@ class GameDevPlatformer {
   resetGame() {
     this.stop();
     this.score = 0;
-    this.collectedGems = 0;
+    this.collectedCoins = 0;
     this.lives = 3;
     this.jumpPressed = false;
+    this.particles = [];
+    this.floatingTexts = [];
 
-    // Reduced Player Speed for smooth precision control (3.0)
+    // Smooth Player Mechanics
     this.player = {
       x: 40,
       y: 400,
@@ -69,21 +74,21 @@ class GameDevPlatformer {
       h: 30,
       vx: 0,
       vy: 0,
-      speed: 3.0,       // Reduced precision speed
-      jumpForce: -11.5, // Strong upward jump to easily reach 1st platform
-      gravity: 0.55,    // Smooth Mario/Celeste jump arc
+      speed: 3.0,
+      jumpForce: -11.5,
+      gravity: 0.55,
       maxFallSpeed: 11,
       isGrounded: false,
       invincibleTimer: 0
     };
 
-    // Aligned Unity Gem Locations
-    this.gems = [
-      { x: 160, y: 360, collected: false },
-      { x: 340, y: 270, collected: false },
-      { x: 520, y: 180, collected: false },
+    // Gold Coin Collectibles
+    this.coins = [
+      { x: 140, y: 360, collected: false },
+      { x: 320, y: 270, collected: false },
+      { x: 510, y: 180, collected: false },
       { x: 740, y: 100, collected: false },
-      { x: 470, y: 360, collected: false },
+      { x: 350, y: 370, collected: false },
       { x: 880, y: 440, collected: false }
     ];
 
@@ -122,6 +127,20 @@ class GameDevPlatformer {
 
     if (p.invincibleTimer > 0) p.invincibleTimer -= dt;
 
+    // Update Moving Platforms
+    for (let plat of this.platforms) {
+      if (plat.isMoving) {
+        plat.x += plat.speedX * plat.dir;
+        if (plat.x >= plat.maxX) { plat.x = plat.maxX; plat.dir = -1; }
+        if (plat.x <= plat.minX) { plat.x = plat.minX; plat.dir = 1; }
+
+        // Carry grounded player with platform movement
+        if (p.isGrounded && p.y + p.h === plat.y && p.x + p.w > plat.x && p.x < plat.x + plat.w) {
+          p.x += plat.speedX * plat.dir;
+        }
+      }
+    }
+
     // Horizontal Movement
     if (input.isDown('a') || input.isDown('arrowleft')) {
       p.vx = -p.speed;
@@ -131,12 +150,13 @@ class GameDevPlatformer {
       p.vx *= 0.75;
     }
 
-    // Jump Input (Single Jump Trigger Guard)
+    // Jump Input
     const isJumpKey = input.isDown(' ') || input.isDown('space') || input.isDown('w') || input.isDown('arrowup');
     if (isJumpKey && !this.jumpPressed && p.isGrounded) {
       p.vy = p.jumpForce;
       p.isGrounded = false;
       this.jumpPressed = true;
+      this.spawnDust(p.x + p.w / 2, p.y + p.h);
       if (window.soundEngine) window.soundEngine.playJump();
     }
     if (!isJumpKey) {
@@ -146,12 +166,12 @@ class GameDevPlatformer {
     // Apply Gravity
     p.vy = Math.min(p.maxFallSpeed, p.vy + p.gravity);
 
-    // Apply Horizontal Position & Wall Bounds
+    // Horizontal Position
     p.x += p.vx;
     if (p.x < 0) p.x = 0;
     if (p.x + p.w > this.canvas.width) p.x = this.canvas.width - p.w;
 
-    // Apply Vertical Position & Platform Collisions
+    // Vertical Position & Platform Collisions
     const prevY = p.y;
     p.y += p.vy;
     p.isGrounded = false;
@@ -161,6 +181,9 @@ class GameDevPlatformer {
         if (prevY + p.h <= plat.y + 6 && p.y + p.h >= plat.y && p.vy >= 0) {
           p.y = plat.y - p.h;
           p.vy = 0;
+          if (!p.isGrounded) {
+            this.spawnDust(p.x + p.w / 2, p.y + p.h);
+          }
           p.isGrounded = true;
         }
       }
@@ -174,7 +197,7 @@ class GameDevPlatformer {
       p.vy = 0;
     }
 
-    // Accurate Spike Hazard Collision Box (Inner Apex Check)
+    // Spike Hazard Collision
     for (let s of this.spikes) {
       if (
         p.x + p.w > s.x + 8 &&
@@ -186,15 +209,34 @@ class GameDevPlatformer {
       }
     }
 
-    // Gem Pickups
-    for (let g of this.gems) {
-      if (!g.collected && Math.hypot((p.x + p.w / 2) - g.x, (p.y + p.h / 2) - g.y) < 22) {
-        g.collected = true;
+    // Gold Coin Pickups
+    for (let c of this.coins) {
+      if (!c.collected && Math.hypot((p.x + p.w / 2) - c.x, (p.y + p.h / 2) - c.y) < 22) {
+        c.collected = true;
         this.score += 250;
-        this.collectedGems++;
+        this.collectedCoins++;
+        this.spawnSparkles(c.x, c.y);
+        this.addFloatingText('+250', c.x, c.y);
         if (window.soundEngine) window.soundEngine.playPickup();
         this.updateHUD();
       }
+    }
+
+    // Update Particles
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      let pt = this.particles[i];
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.life -= dt;
+      if (pt.life <= 0) this.particles.splice(i, 1);
+    }
+
+    // Update Floating Text
+    for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+      let ft = this.floatingTexts[i];
+      ft.y -= 1;
+      ft.life -= dt;
+      if (ft.life <= 0) this.floatingTexts.splice(i, 1);
     }
 
     // Finish Gate Portal Collision
@@ -208,6 +250,38 @@ class GameDevPlatformer {
       if (window.soundEngine) window.soundEngine.playVictory();
       if (this.onVictory) this.onVictory(this.score + 500);
     }
+  }
+
+  spawnDust(x, y) {
+    for (let i = 0; i < 5; i++) {
+      this.particles.push({
+        x: x,
+        y: y,
+        vx: (Math.random() - 0.5) * 2,
+        vy: -Math.random() * 1.5,
+        color: '#cbd5e1',
+        size: Math.random() * 4 + 2,
+        life: 0.3
+      });
+    }
+  }
+
+  spawnSparkles(x, y) {
+    for (let i = 0; i < 8; i++) {
+      this.particles.push({
+        x: x,
+        y: y,
+        vx: (Math.random() - 0.5) * 4,
+        vy: (Math.random() - 0.5) * 4,
+        color: '#ffcb47',
+        size: Math.random() * 3 + 2,
+        life: 0.4
+      });
+    }
+  }
+
+  addFloatingText(text, x, y) {
+    this.floatingTexts.push({ text: text, x: x, y: y, life: 0.8 });
   }
 
   handlePlayerDamage() {
@@ -232,7 +306,7 @@ class GameDevPlatformer {
     const livesEl = document.getElementById('gamedev-lives');
 
     if (scoreEl) scoreEl.textContent = this.score.toString().padStart(4, '0');
-    if (gemsEl) gemsEl.textContent = `${this.collectedGems}/${this.totalGems}`;
+    if (gemsEl) gemsEl.textContent = `${this.collectedCoins}/${this.totalCoins}`;
     if (livesEl) livesEl.textContent = '❤️'.repeat(Math.max(0, this.lives));
   }
 
@@ -240,27 +314,26 @@ class GameDevPlatformer {
     if (!this.ctx) return;
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
-    // Render Clean Mountain Sky Background
+    // 1. PARALLAX BACKGROUND SCROLLING (0.25x player position)
+    const parallaxOffset = (this.player ? this.player.x : 0) * 0.15;
     if (this.bgLoaded) {
-      this.ctx.drawImage(this.bgImage, 0, 0, this.canvas.width, this.canvas.height);
+      this.ctx.drawImage(this.bgImage, -parallaxOffset, 0, this.canvas.width + 150, this.canvas.height);
     } else {
-      this.ctx.fillStyle = '#1e1b4b';
+      this.ctx.fillStyle = '#0d131d';
       this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
     }
 
-    // Render Clean Pixel Platforms
+    // 2. RENDER PLATFORMS
     for (let plat of this.platforms) {
-      this.ctx.fillStyle = '#38b000';
-      this.ctx.fillRect(plat.x, plat.y, plat.w, 6);
-      this.ctx.fillStyle = '#6b705c';
-      this.ctx.fillRect(plat.x, plat.y + 6, plat.w, plat.h - 6);
-      this.ctx.strokeStyle = '#2b9348';
-      this.ctx.lineWidth = 1;
-      this.ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+      if (plat.isMoving) {
+        PixelSprites.drawWoodPlatform(this.ctx, plat.x, plat.y, plat.w, plat.h);
+      } else {
+        PixelSprites.drawGrassTile(this.ctx, plat.x, plat.y, plat.w, plat.h);
+      }
     }
 
-    // Render Ground Spikes
-    this.ctx.fillStyle = '#d90429';
+    // 3. RENDER GROUND SPIKES
+    this.ctx.fillStyle = '#ef4444';
     for (let s of this.spikes) {
       this.ctx.beginPath();
       this.ctx.moveTo(s.x, s.y + s.h);
@@ -270,22 +343,41 @@ class GameDevPlatformer {
       this.ctx.fill();
     }
 
-    // Render Unity Gems
-    for (let g of this.gems) {
-      if (!g.collected) {
-        PixelSprites.drawUnityGem(this.ctx, g.x, g.y, 24);
+    // 4. RENDER ANIMATED GOLD COINS
+    const animFrame = Math.floor(Date.now() / 150);
+    for (let c of this.coins) {
+      if (!c.collected) {
+        PixelSprites.drawAnimatedCoin(this.ctx, c.x - 10, c.y - 10, 20, animFrame);
       }
     }
 
-    // Render Finish Gate Flag
-    PixelSprites.drawFinishGate(this.ctx, this.finishGate.x, this.finishGate.y);
+    // 5. RENDER PARTICLES
+    for (let pt of this.particles) {
+      this.ctx.fillStyle = pt.color;
+      this.ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+    }
 
-    // Render Player Character
+    // 6. RENDER FLOATING TEXT
+    this.ctx.fillStyle = '#ffcb47';
+    this.ctx.font = '10px "Press Start 2P", monospace';
+    for (let ft of this.floatingTexts) {
+      this.ctx.fillText(ft.text, ft.x - 15, ft.y);
+    }
+
+    // 7. RENDER FINISH GATE FLAG
+    this.ctx.fillStyle = '#a855f7';
+    this.ctx.fillRect(this.finishGate.x, this.finishGate.y, 4, 48);
+    this.ctx.fillRect(this.finishGate.x + 4, this.finishGate.y, 24, 16);
+    this.ctx.fillStyle = '#ffffff';
+    this.ctx.font = '8px monospace';
+    this.ctx.fillText('LC', this.finishGate.x + 8, this.finishGate.y + 12);
+
+    // 8. RENDER PLAYER CHARACTER
     const p = this.player;
     if (p.invincibleTimer > 0 && Math.floor(Date.now() / 100) % 2 === 0) {
       // Invincibility flash
     } else {
-      PixelSprites.drawPlayer(this.ctx, p.x, p.y, p.w, p.h, p.vx >= 0 ? 'right' : 'left');
+      PixelSprites.drawPlayer(this.ctx, p.x, p.y, p.w, p.h, p.vx >= 0 ? 'right' : 'left', Math.floor(Date.now() / 150));
     }
   }
 }

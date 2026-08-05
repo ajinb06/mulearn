@@ -11,12 +11,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
   
-  <!-- Main Stylesheet with Cache Buster -->
-  <link rel="stylesheet" href="style.css?v=20260805_EASY_AI">
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css?v=20260805_INDIE_OVERHAUL">
 </head>
 <body class="crt-enabled">
 
-  <!-- CRT Scanline Screen Overlay -->
+  <!-- CRT Scanline Overlay -->
   <div id="crt-overlay" class="crt-scanlines"></div>
 
   <!-- Audio Toggle Quick Bar -->
@@ -29,123 +29,95 @@
   <!-- GAME CONTAINER -->
   <div id="game-container" class="game-viewport">
 
-    <!-- 1. LANDING PAGE SCREEN -->
+    <!-- 1. LANDING PAGE SCREEN (MINIMALIST INDIE TITLE SCREEN) -->
     <section id="screen-landing" class="screen active">
       <div class="landing-bg">
-        <div class="pixel-clouds"></div>
-        <div class="landing-content">
-          <div class="brand-badge">
-            <span class="mu-symbol">μ</span>Learn <span class="sbc-tag">SBC</span>
-          </div>
-          <h1 class="pixel-title">START YOUR<br>JOURNEY</h1>
-          <p class="pixel-subtitle">Learn. Build. Play. Grow Together.</p>
-          
-          <div class="landing-character-showcase">
-            <div class="pixel-hero-sprite idle-anim"></div>
+        <div class="landing-title-container">
+          <div class="brand-badge">μLearn SBC</div>
+          <h1 class="pixel-title-main">INTERACTIVE<br>VILLAGE</h1>
+        </div>
+
+        <div class="landing-minimal-menu">
+          <button id="btn-start-game" class="pixel-btn-indie primary glow-effect">
+            <span>START GAME ▶</span>
+          </button>
+
+          <div class="menu-row-dual">
+            <button id="btn-open-settings" class="pixel-btn-indie">
+              <span>SETTINGS</span>
+            </button>
+            <button id="btn-open-credits" class="pixel-btn-indie">
+              <span>CREDITS</span>
+            </button>
           </div>
 
-          <div class="landing-menu">
-            <button id="btn-start-game" class="pixel-btn gold large glow-effect">
-              <span>PLAY INTERACTIVE GAME ▶</span>
-            </button>
-            
-            <button id="btn-fast-track" class="pixel-btn blue glow-effect" style="margin-top: 4px;">
-              <span>⚡ DIRECT LC LINKS (SKIP GAME) ⏩</span>
-            </button>
+          <button id="btn-fast-track" class="pixel-btn-indie subtle">
+            <span>⚡ Direct LC Links</span>
+          </button>
+        </div>
+      </div>
+    </section>
 
-            <div class="btn-row">
-              <button id="btn-open-settings" class="pixel-btn dark">
-                <span>⚙ SETTINGS</span>
-              </button>
-              <button id="btn-open-credits" class="pixel-btn dark">
-                <span>⭐ CREDITS</span>
-              </button>
+    <!-- 2. INTRO DIALOGUE SCENE (STARDEW / POKÉMON BOTTOM DIALOGUE BAR) -->
+    <section id="screen-intro" class="screen hidden">
+      <div class="intro-bg">
+        <!-- Stardew Valley / Pokémon Bottom Dialogue Frame -->
+        <div class="stardew-dialogue-frame">
+          <div class="dialogue-avatar-box">
+            <canvas id="canvas-dialogue-avatar" width="80" height="80"></canvas>
+          </div>
+          <div class="dialogue-main-body">
+            <div class="dialogue-speaker-tag">μLearn Mentor</div>
+            <div id="dialogue-text" class="dialogue-text-content"></div>
+            <div class="dialogue-nav-bar">
+              <span class="press-indicator">▼ Enter</span>
+              <button id="btn-dialogue-next" class="pixel-btn-small">Next ▶</button>
+              <button id="btn-dialogue-skip" class="pixel-btn-small">Skip ⏩</button>
             </div>
           </div>
         </div>
-        <div class="ground-banner">
-          <span class="signpost">📍 Sree Buddha College of Engineering Campus</span>
-        </div>
       </div>
     </section>
 
-    <!-- 2. INTRO DIALOGUE SCENE WITH MENTOR & HERO AVATARS -->
-    <section id="screen-intro" class="screen hidden">
-      <div class="intro-bg">
-        <div class="mentor-scene">
-          <div class="mentor-sprite float-anim"></div>
-          <div class="player-sprite-listen float-anim"></div>
-        </div>
-        
-        <!-- RPG Dialogue Box -->
-        <div class="rpg-dialogue-box">
-          <div class="dialogue-header">
-            <span class="speaker-name">μLearn SBC Mentor (Lead Developer)</span>
-            <span class="dialogue-indicator">💬</span>
-          </div>
-          <div class="dialogue-content">
-            <p id="dialogue-text" class="typewriter-text"></p>
-          </div>
-          <div class="dialogue-footer">
-            <button id="btn-dialogue-next" class="pixel-btn gold small">
-              <span>Next [Enter] ▶</span>
-            </button>
-            <button id="btn-dialogue-skip" class="pixel-btn dark small">
-              <span>Skip to Hub ⏩</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. MAIN HUB SCREEN -->
+    <!-- 3. MAIN CAMPUS HUB SCREEN -->
     <section id="screen-hub" class="screen hidden">
-      <div class="hud-bar">
-        <div class="hud-location">📍 μLearn SBC Campus Hub</div>
-        <button id="btn-hub-quick-links" class="pixel-btn gold small"><span>⚡ DIRECT LC LINKS</span></button>
-      </div>
       <canvas id="canvas-hub" width="960" height="540"></canvas>
 
-      <div id="hub-prompt" class="interaction-prompt hidden">
-        <span class="prompt-key">[ E ]</span> <span id="prompt-text">Enter Building</span>
+      <!-- Floating Pixel Interaction Badge -->
+      <div id="hub-prompt" class="floating-interaction-badge hidden">
+        <span class="key-badge">E</span>
+        <span id="prompt-text" class="prompt-msg">Press E to Enter</span>
       </div>
     </section>
 
     <!-- 4A. WEB DEV TUTORIAL OVERLAY -->
     <div id="overlay-web-tutorial" class="modal-overlay hidden">
-      <div class="pixel-modal blue-theme">
-        <div class="modal-header">
-          <h2>🌐 WEB DEVELOPMENT LC</h2>
-          <span class="subtitle">Pac-Man Arcade Challenge</span>
+      <div class="pixel-indie-board">
+        <div class="board-header">
+          <h2 class="board-title">🌐 WEB DEVELOPMENT LC</h2>
+          <span class="board-subtitle">Pac-Man Cyber Challenge</span>
         </div>
-        <div class="modal-body">
-          <div class="tutorial-grid">
-            <div class="tut-card">
-              <h3>CONTROLS</h3>
-              <div class="key-diagram">
-                <div class="key-row"><span class="key">W</span> / <span class="key">▲</span></div>
-                <div class="key-row"><span class="key">A</span> <span class="key">S</span> <span class="key">D</span> / <span class="key">◀</span> <span class="key">▼</span> <span class="key">▶</span></div>
-              </div>
+        <div class="board-body">
+          <div class="tut-grid">
+            <div class="tut-block">
+              <h4>CONTROLS</h4>
+              <p>W A S D / Arrow Keys</p>
             </div>
-            <div class="tut-card">
-              <h3>OBJECTIVE</h3>
-              <ul class="pixel-list">
-                <li><span class="icon">📦</span> Collect <strong>30 HTML/CSS/JS Packages</strong>!</li>
-                <li><span class="icon">👾</span> Avoid <strong>Bugs & 404 Ghosts</strong>!</li>
-                <li><span class="icon">💬</span> Unlock <strong>WhatsApp Group Link</strong>!</li>
-              </ul>
+            <div class="tut-block">
+              <h4>GOAL</h4>
+              <p>Collect 30 Tech Badges & avoid bugs!</p>
             </div>
           </div>
         </div>
-        <div class="modal-footer">
-          <button id="btn-start-web-game" class="pixel-btn blue large">
+        <div class="board-footer">
+          <button id="btn-start-web-game" class="pixel-btn-indie primary">
             <span>START CHALLENGE ▶</span>
           </button>
-          <button id="btn-skip-web-tutorial" class="pixel-btn gold">
-            <span>⏩ SKIP TO WHATSAPP LINK</span>
+          <button id="btn-skip-web-tutorial" class="pixel-btn-indie">
+            <span>⏩ SKIP TO LINK</span>
           </button>
-          <button id="btn-back-hub-web" class="pixel-btn dark">
-            <span>◀ Back to Hub</span>
+          <button id="btn-back-hub-web" class="pixel-btn-indie subtle">
+            <span>Back</span>
           </button>
         </div>
       </div>
@@ -153,42 +125,36 @@
 
     <!-- 4A-1. WEB DEV PAC-MAN CONTINUE PROMPT MODAL -->
     <div id="overlay-web-continue" class="modal-overlay hidden">
-      <div class="pixel-modal blue-theme" style="text-align: center;">
-        <div class="modal-header">
-          <h2>🎉 TARGET GOAL COMPLETED! (30/30 PACKAGES)</h2>
+      <div class="pixel-indie-board" style="text-align: center;">
+        <div class="board-header">
+          <h2 class="board-title">🎉 GOAL REACHED! (30/30)</h2>
         </div>
-        <div class="modal-body">
-          <p style="font-family: var(--font-retro); font-size: 24px; color: var(--color-gold); margin-bottom: 14px;">
-            Great job! You collected 30 Web Dev packages!
-          </p>
-          <p style="font-size: 10px; margin-bottom: 20px; line-height: 1.6;">
-            Do you want to keep playing in Endless Mode to clear all remaining packages, or claim your victory and join the Web Dev LC WhatsApp Group now?
-          </p>
+        <div class="board-body">
+          <p>Great job! You collected 30 Web Dev packages!</p>
+          <p style="font-size: 16px; margin-top: 8px;">Keep playing Endless Mode or join the WhatsApp Group now?</p>
         </div>
-        <div class="modal-footer" style="justify-content: center; gap: 12px;">
-          <button id="btn-web-continue-keep" class="pixel-btn blue large">
-            <span>▶ KEEP PLAYING MAZE</span>
+        <div class="board-footer">
+          <button id="btn-web-continue-keep" class="pixel-btn-indie">
+            <span>Keep Playing</span>
           </button>
-          <button id="btn-web-continue-victory" class="pixel-btn gold large">
-            <span>💬 CLAIM VICTORY & JOIN LC ▶</span>
+          <button id="btn-web-continue-victory" class="pixel-btn-indie primary">
+            <span>Join WhatsApp ▶</span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- 4A. WEB DEV GAME CANVAS SCREEN WITH HIGH CONTRAST HUD -->
+    <!-- 4A. WEB DEV GAME CANVAS SCREEN -->
     <section id="screen-web-game" class="screen hidden">
-      <div class="game-hud web-dev-custom-hud">
-        <div class="hud-stat-group">
-          <span class="hud-tag">&lt;WEB_DEV_LC&gt;</span>
-          <div class="hud-stat">SCORE: <span id="web-score" class="neon-yellow">0000</span></div>
+      <div class="clean-game-hud">
+        <div class="hud-pill">
+          <span>&lt;WEB_DEV_LC&gt;</span>
+          <span>SCORE: <span id="web-score">0000</span></span>
+          <span>GOAL: <span id="web-items-left">0 / 30</span></span>
         </div>
-        <div class="hud-stat-group">
-          <div class="hud-stat">GOAL: <span id="web-items-left" class="neon-cyan">0 / 30</span></div>
-          <div class="hud-stat">LIVES: <span id="web-lives">❤️❤️❤️</span></div>
-        </div>
-        <div class="hud-stat-group">
-          <button class="btn-pause-trigger pixel-btn blue small"><span>⚙ PAUSE</span></button>
+        <div class="hud-pill">
+          <span id="web-lives" class="hud-lives">❤️❤️❤️</span>
+          <button class="btn-pause-trigger pixel-btn-small">Pause</button>
         </div>
       </div>
       <canvas id="canvas-web-game" width="960" height="540"></canvas>
@@ -196,39 +162,32 @@
 
     <!-- 4B. GAME DEV TUTORIAL OVERLAY -->
     <div id="overlay-gamedev-tutorial" class="modal-overlay hidden">
-      <div class="pixel-modal purple-theme">
-        <div class="modal-header">
-          <h2>🎮 GAME DEVELOPMENT LC</h2>
-          <span class="subtitle">2D Celeste-Style Platformer</span>
+      <div class="pixel-indie-board">
+        <div class="board-header">
+          <h2 class="board-title">🎮 GAME DEVELOPMENT LC</h2>
+          <span class="board-subtitle">2D Pixel Platformer</span>
         </div>
-        <div class="modal-body">
-          <div class="tutorial-grid">
-            <div class="tut-card">
-              <h3>CONTROLS</h3>
-              <div class="key-diagram">
-                <div class="key-row"><span class="key">A</span> / <span class="key">D</span> or <span class="key">◀</span> / <span class="key">▶</span> : Move</div>
-                <div class="key-row"><span class="key">SPACE</span> / <span class="key">W</span> / <span class="key">▲</span> : Jump</div>
-              </div>
+        <div class="board-body">
+          <div class="tut-grid">
+            <div class="tut-block">
+              <h4>CONTROLS</h4>
+              <p>A/D : Move | Space : Jump</p>
             </div>
-            <div class="tut-card">
-              <h3>OBJECTIVE</h3>
-              <ul class="pixel-list">
-                <li><span class="icon">💎</span> Collect <strong>Unity Gems & Coins</strong>!</li>
-                <li><span class="icon">⚠️</span> Jump platforms, dodge <strong>Spikes</strong>!</li>
-                <li><span class="icon">💬</span> Unlock <strong>WhatsApp Group Link</strong>!</li>
-              </ul>
+            <div class="tut-block">
+              <h4>GOAL</h4>
+              <p>Collect Gold Coins & reach the flag!</p>
             </div>
           </div>
         </div>
-        <div class="modal-footer">
-          <button id="btn-start-gamedev-game" class="pixel-btn purple large">
+        <div class="board-footer">
+          <button id="btn-start-gamedev-game" class="pixel-btn-indie primary">
             <span>START PLATFORMER ▶</span>
           </button>
-          <button id="btn-skip-gamedev-tutorial" class="pixel-btn gold">
-            <span>⏩ SKIP TO WHATSAPP LINK</span>
+          <button id="btn-skip-gamedev-tutorial" class="pixel-btn-indie">
+            <span>⏩ SKIP TO LINK</span>
           </button>
-          <button id="btn-back-hub-gamedev" class="pixel-btn dark">
-            <span>◀ Back to Hub</span>
+          <button id="btn-back-hub-gamedev" class="pixel-btn-indie subtle">
+            <span>Back</span>
           </button>
         </div>
       </div>
@@ -236,168 +195,139 @@
 
     <!-- 4B. GAME DEV PLATFORMER CANVAS SCREEN -->
     <section id="screen-gamedev-game" class="screen hidden">
-      <div class="game-hud purple-hud">
-        <div class="hud-stat">SCORE: <span id="gamedev-score">0000</span></div>
-        <div class="hud-stat">GEMS: <span id="gamedev-gems">0/10</span></div>
-        <div class="hud-stat">LIVES: <span id="gamedev-lives">❤️❤️❤️</span></div>
-        <button class="btn-pause-trigger pixel-btn dark small">⏸ PAUSE</button>
+      <div class="clean-game-hud">
+        <div class="hud-pill">
+          <span>🎮 GAME_DEV_LC</span>
+          <span>SCORE: <span id="gamedev-score">0000</span></span>
+          <span>COINS: <span id="gamedev-gems">0/10</span></span>
+        </div>
+        <div class="hud-pill">
+          <span id="gamedev-lives" class="hud-lives">❤️❤️❤️</span>
+          <button class="btn-pause-trigger pixel-btn-small">Pause</button>
+        </div>
       </div>
       <canvas id="canvas-gamedev-game" width="960" height="540"></canvas>
     </section>
 
     <!-- 5. PAUSE MENU OVERLAY -->
     <div id="overlay-pause" class="modal-overlay hidden">
-      <div class="pixel-modal pause-theme">
-        <h2 class="modal-title">⏸ GAME PAUSED</h2>
-        <div class="menu-stack">
-          <button id="btn-pause-resume" class="pixel-btn gold large"><span>RESUME</span></button>
-          <button id="btn-pause-restart" class="pixel-btn dark"><span>RESTART LEVEL</span></button>
-          <button id="btn-pause-settings" class="pixel-btn dark"><span>SETTINGS</span></button>
-          <button id="btn-pause-hub" class="pixel-btn dark"><span>EXIT TO HUB</span></button>
+      <div class="pixel-indie-board" style="width: 380px; text-align: center;">
+        <div class="board-header">
+          <h2 class="board-title">⏸ GAME PAUSED</h2>
+        </div>
+        <div class="board-body" style="display: flex; flex-direction: column; gap: 10px;">
+          <button id="btn-pause-resume" class="pixel-btn-indie primary"><span>RESUME</span></button>
+          <button id="btn-pause-restart" class="pixel-btn-indie"><span>RESTART</span></button>
+          <button id="btn-pause-hub" class="pixel-btn-indie subtle"><span>EXIT TO VILLAGE</span></button>
         </div>
       </div>
     </div>
 
     <!-- 6. GAME OVER / DEFEAT MODAL -->
     <div id="overlay-defeat" class="modal-overlay hidden">
-      <div class="pixel-modal defeat-theme">
-        <h2 class="modal-title" style="color: var(--color-red);">💀 BUG OCCURRED!</h2>
-        <p style="margin: 12px 0; font-family: var(--font-retro); font-size: 20px;">Don't worry! Every developer learns through debugging.</p>
-        <div class="modal-footer" style="justify-content: center; gap: 12px;">
-          <button id="btn-retry-game" class="pixel-btn gold"><span>🔄 RETRY CHALLENGE</span></button>
-          <button id="btn-defeat-hub" class="pixel-btn dark"><span>🏠 RETURN TO HUB</span></button>
+      <div class="pixel-indie-board" style="width: 420px; text-align: center;">
+        <div class="board-header">
+          <h2 class="board-title" style="color: var(--color-red);">💀 BUG OCCURRED!</h2>
+        </div>
+        <div class="board-body">
+          <p>Don't worry! Every developer learns through debugging.</p>
+        </div>
+        <div class="board-footer">
+          <button id="btn-retry-game" class="pixel-btn-indie primary"><span>🔄 RETRY</span></button>
+          <button id="btn-defeat-hub" class="pixel-btn-indie subtle"><span>🏠 VILLAGE</span></button>
         </div>
       </div>
     </div>
 
     <!-- 7. FAST-TRACK QUICK WHATSAPP LINKS MODAL -->
     <div id="overlay-quick-links" class="modal-overlay hidden">
-      <div class="pixel-modal">
-        <div class="modal-header">
-          <h2>🚀 FAST-TRACK LEARNING CIRCLE JOIN LINKS</h2>
-          <button class="btn-close-modal" id="btn-close-quick-links">✖</button>
+      <div class="pixel-indie-board" style="text-align: center;">
+        <div class="board-header">
+          <h2 class="board-title">🚀 LEARNING CIRCLE JOIN LINKS</h2>
         </div>
-        <div class="modal-body" style="text-align: center;">
-          <p style="font-family: var(--font-retro); font-size: 22px; margin-bottom: 20px; color: var(--color-gold);">
-            Select a Learning Circle to join the official μLearn SBC WhatsApp Group:
-          </p>
-          <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px;">
-            <a href="https://chat.whatsapp.com/J2fqOYilysZLP1DpY0TiMS?s=cl&p=a&ilr=1" target="_blank" class="pixel-btn blue large" style="text-decoration: none;">
-              <span>🌐 JOIN WEB DEV LC (WHATSAPP) ▶</span>
-            </a>
-            <a href="https://chat.whatsapp.com/Gh5WxnxYGYn5kWg5GZt19r?s=cl&p=a&ilr=1" target="_blank" class="pixel-btn purple large" style="text-decoration: none;">
-              <span>🎮 JOIN GAME DEV LC (WHATSAPP) ▶</span>
-            </a>
-          </div>
+        <div class="board-body" style="display: flex; flex-direction: column; gap: 14px;">
+          <a href="https://chat.whatsapp.com/J2fqOYilysZLP1DpY0TiMS?s=cl&p=a&ilr=1" target="_blank" class="pixel-btn-indie primary" style="text-decoration: none;">
+            <span>🌐 JOIN WEB DEV LC (WHATSAPP) ▶</span>
+          </a>
+          <a href="https://chat.whatsapp.com/Gh5WxnxYGYn5kWg5GZt19r?s=cl&p=a&ilr=1" target="_blank" class="pixel-btn-indie primary" style="text-decoration: none;">
+            <span>🎮 JOIN GAME DEV LC (WHATSAPP) ▶</span>
+          </a>
         </div>
-        <div class="modal-footer">
-          <button id="btn-close-quick-footer" class="pixel-btn dark"><span>CLOSE</span></button>
+        <div class="board-footer">
+          <button id="btn-close-quick-footer" class="pixel-btn-indie subtle"><span>CLOSE</span></button>
         </div>
       </div>
     </div>
 
     <!-- 8. SETTINGS MODAL -->
     <div id="overlay-settings" class="modal-overlay hidden">
-      <div class="pixel-modal">
-        <div class="modal-header">
-          <h2>⚙ SETTINGS</h2>
-          <button class="btn-close-modal" id="btn-close-settings">✖</button>
+      <div class="pixel-indie-board" style="width: 420px;">
+        <div class="board-header">
+          <h2 class="board-title">⚙ SETTINGS</h2>
         </div>
-        <div class="modal-body settings-form">
-          <div class="setting-item">
-            <label for="slider-volume">SFX Volume</label>
-            <input type="range" id="slider-volume" min="0" max="100" value="80">
-          </div>
-          <div class="setting-item">
-            <label for="slider-music">Music Volume</label>
-            <input type="range" id="slider-music" min="0" max="100" value="60">
-          </div>
-          <div class="setting-item checkbox-item">
-            <label for="chk-crt">CRT Scanlines Filter</label>
+        <div class="board-body" style="display: flex; flex-direction: column; gap: 12px; font-size: 18px;">
+          <div style="display: flex; justify-content: space-between;">
+            <label for="chk-crt">CRT Scanlines</label>
             <input type="checkbox" id="chk-crt" checked>
           </div>
-          <div class="setting-item checkbox-item">
-            <label for="chk-audio">Enable Sound Effects</label>
+          <div style="display: flex; justify-content: space-between;">
+            <label for="chk-audio">Sound Effects</label>
             <input type="checkbox" id="chk-audio" checked>
           </div>
         </div>
-        <div class="modal-footer">
-          <button id="btn-save-settings" class="pixel-btn gold"><span>DONE</span></button>
+        <div class="board-footer">
+          <button id="btn-save-settings" class="pixel-btn-indie primary"><span>DONE</span></button>
         </div>
       </div>
     </div>
 
     <!-- 9. CREDITS MODAL -->
     <div id="overlay-credits" class="modal-overlay hidden">
-      <div class="pixel-modal">
-        <div class="modal-header">
-          <h2>⭐ CREDITS</h2>
-          <button class="btn-close-modal" id="btn-close-credits">✖</button>
+      <div class="pixel-indie-board" style="text-align: center;">
+        <div class="board-header">
+          <h2 class="board-title">⭐ CREDITS</h2>
         </div>
-        <div class="modal-body credits-content">
-          <h3>μLearn SBC Interactive Project</h3>
-          <p class="credits-sub">A Joint Initiative by:</p>
-          <div class="lc-credits-box">
-            <div class="lc-badge blue">🌐 Web Development LC</div>
-            <div class="lc-badge purple">🎮 Game Development LC</div>
-          </div>
-          <p><strong>Campus:</strong> Sree Buddha College of Engineering</p>
-          <p><strong>Tech Stack:</strong> HTML5 Canvas, Vanilla JS, Web Audio API synth, Pixel CSS Design System.</p>
-          <div class="heart-line">Made with ❤️ for μLearn SBC Developers!</div>
+        <div class="board-body">
+          <p style="color: var(--color-gold);">μLearn SBC Interactive Village</p>
+          <p style="font-size: 16px; margin-top: 6px;">Web Development LC & Game Development LC</p>
+          <p style="font-size: 14px; margin-top: 10px; color: var(--color-cyan);">Sree Buddha College of Engineering</p>
         </div>
-        <div class="modal-footer">
-          <button id="btn-close-credits-footer" class="pixel-btn gold"><span>CLOSE</span></button>
+        <div class="board-footer">
+          <button id="btn-close-credits-footer" class="pixel-btn-indie primary"><span>CLOSE</span></button>
         </div>
       </div>
     </div>
 
     <!-- 10. VICTORY & LC DETAILS OVERLAY -->
     <div id="overlay-victory" class="modal-overlay hidden">
-      <div class="pixel-modal victory-theme">
-        <div class="trophy-container">
-          <div class="trophy-sprite glow-anim">🏆</div>
+      <div class="pixel-indie-board" style="text-align: center;">
+        <div class="board-header">
+          <h2 class="board-title">🏆 CONGRATULATIONS!</h2>
         </div>
-        <h2 class="victory-title">CONGRATULATIONS!</h2>
-        <p id="victory-subtitle" class="victory-sub">You completed the challenge!</p>
-        
-        <div id="lc-details-box" class="lc-info-card">
+        <div id="lc-details-box" class="board-body">
           <!-- Dynamic LC info rendered here -->
         </div>
-
-        <div class="modal-footer victory-actions">
-          <a id="link-join-lc" href="#" target="_blank" class="pixel-btn gold large pulse-btn">
+        <div class="board-footer">
+          <a id="link-join-lc" href="#" target="_blank" class="pixel-btn-indie primary" style="text-decoration: none;">
             <span>💬 JOIN WHATSAPP GROUP ▶</span>
           </a>
-          <button id="btn-victory-hub" class="pixel-btn dark">
-            <span>🏠 RETURN TO HUB</span>
+          <button id="btn-victory-hub" class="pixel-btn-indie subtle">
+            <span>RETURN TO VILLAGE</span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- MOBILE TOUCH CONTROLS D-PAD -->
-    <div id="touch-controls" class="mobile-dpad-container hidden">
-      <div class="dpad">
-        <button id="touch-up" class="dpad-btn up">▲</button>
-        <button id="touch-left" class="dpad-btn left">◀</button>
-        <button id="touch-right" class="dpad-btn right">▶</button>
-        <button id="touch-down" class="dpad-btn down">▼</button>
-      </div>
-      <div class="action-buttons">
-        <button id="touch-jump" class="action-btn jump">JUMP / ACTION</button>
-      </div>
-    </div>
-
   </div>
 
-  <!-- Game Scripts with Cache Busters -->
-  <script src="js/audio.js?v=20260805_EASY_AI"></script>
-  <script src="js/input.js?v=20260805_EASY_AI"></script>
-  <script src="js/sprites.js?v=20260805_EASY_AI"></script>
-  <script src="js/dialogue.js?v=20260805_EASY_AI"></script>
-  <script src="js/hub.js?v=20260805_EASY_AI"></script>
-  <script src="js/webGame.js?v=20260805_EASY_AI"></script>
-  <script src="js/gameDevGame.js?v=20260805_EASY_AI"></script>
-  <script src="js/app.js?v=20260805_EASY_AI"></script>
+  <!-- Game Scripts -->
+  <script src="js/audio.js?v=20260805_INDIE_OVERHAUL"></script>
+  <script src="js/input.js?v=20260805_INDIE_OVERHAUL"></script>
+  <script src="js/sprites.js?v=20260805_INDIE_OVERHAUL"></script>
+  <script src="js/dialogue.js?v=20260805_INDIE_OVERHAUL"></script>
+  <script src="js/hub.js?v=20260805_INDIE_OVERHAUL"></script>
+  <script src="js/webGame.js?v=20260805_INDIE_OVERHAUL"></script>
+  <script src="js/gameDevGame.js?v=20260805_INDIE_OVERHAUL"></script>
+  <script src="js/app.js?v=20260805_INDIE_OVERHAUL"></script>
 </body>
 </html>

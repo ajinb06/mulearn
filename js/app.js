@@ -23,6 +23,17 @@ class App {
     this.pendingWebScore = 0;
 
     this.initUI();
+    this.initGlobalInput();
+  }
+
+  initGlobalInput() {
+    window.addEventListener('keydown', (e) => {
+      if (this.currentScreen === 'intro') {
+        if (e.key === 'Enter' || e.key === ' ') {
+          window.dialogueEngine.next();
+        }
+      }
+    });
   }
 
   initUI() {
@@ -43,16 +54,7 @@ class App {
       });
     }
 
-    const btnHubQuick = document.getElementById('btn-hub-quick-links');
-    if (btnHubQuick) {
-      btnHubQuick.addEventListener('click', () => {
-        this.openQuickLinksModal();
-      });
-    }
-
-    const btnCloseQuick = document.getElementById('btn-close-quick-links');
     const btnCloseQuickFooter = document.getElementById('btn-close-quick-footer');
-    if (btnCloseQuick) btnCloseQuick.addEventListener('click', () => this.hideModal('overlay-quick-links'));
     if (btnCloseQuickFooter) btnCloseQuickFooter.addEventListener('click', () => this.hideModal('overlay-quick-links'));
 
     // 2. Intro Dialogue Buttons
@@ -158,16 +160,12 @@ class App {
 
     const btnOpenSettings = document.getElementById('btn-open-settings');
     const btnSaveSettings = document.getElementById('btn-save-settings');
-    const btnCloseSettings = document.getElementById('btn-close-settings');
     if (btnOpenSettings) btnOpenSettings.addEventListener('click', () => this.showModal('overlay-settings'));
     if (btnSaveSettings) btnSaveSettings.addEventListener('click', () => this.hideModal('overlay-settings'));
-    if (btnCloseSettings) btnCloseSettings.addEventListener('click', () => this.hideModal('overlay-settings'));
 
     const btnOpenCredits = document.getElementById('btn-open-credits');
-    const btnCloseCredits = document.getElementById('btn-close-credits');
     const btnCloseCreditsFooter = document.getElementById('btn-close-credits-footer');
     if (btnOpenCredits) btnOpenCredits.addEventListener('click', () => this.showModal('overlay-credits'));
-    if (btnCloseCredits) btnCloseCredits.addEventListener('click', () => this.hideModal('overlay-credits'));
     if (btnCloseCreditsFooter) btnCloseCreditsFooter.addEventListener('click', () => this.hideModal('overlay-credits'));
 
     // Pause Triggers
@@ -255,7 +253,7 @@ class App {
       "Welcome to μLearn SBC!",
       "I'm your Lead Developer Mentor at Sree Buddha College of Engineering.",
       "Here, learning isn't just about reading documentation — it's about building & playing!",
-      "Explore our Campus Hub to discover the Web Development & Game Development Learning Circles.",
+      "Explore our Village Hub to discover the Web Development & Game Development Learning Circles.",
       "Complete their mini-games or fast-track directly to join our official WhatsApp communities!",
       "Are you ready to start your journey?"
     ];
@@ -320,16 +318,13 @@ class App {
     this.stopActiveGame();
     this.showModal('overlay-victory');
 
-    const subEl = document.getElementById('victory-subtitle');
     const detailsEl = document.getElementById('lc-details-box');
     const joinLink = document.getElementById('link-join-lc');
-
-    if (subEl) subEl.textContent = `FINAL SCORE: ${score} PTS!`;
 
     if (lcKey === 'web') {
       if (detailsEl) {
         detailsEl.innerHTML = `
-          <h3 style="color: var(--color-blue); font-size: 12px; margin-bottom: 8px;">🌐 WEB DEVELOPMENT LEARNING CIRCLE</h3>
+          <h3 style="color: var(--color-cyan); font-size: 16px; margin-bottom: 8px;">🌐 WEB DEVELOPMENT LEARNING CIRCLE</h3>
           <p>You mastered HTML, CSS & JavaScript navigation in the Pac-Man Cyber Maze!</p>
           <p style="margin-top: 6px; color: var(--color-gold);">Connect with fellow web developers, collaborate on projects, and build real-world apps!</p>
         `;
@@ -338,8 +333,8 @@ class App {
     } else if (lcKey === 'gamedev') {
       if (detailsEl) {
         detailsEl.innerHTML = `
-          <h3 style="color: var(--color-purple); font-size: 12px; margin-bottom: 8px;">🎮 GAME DEVELOPMENT LEARNING CIRCLE</h3>
-          <p>You conquered the 2D Celeste-style platformer peaks and reached the Unity flag portal!</p>
+          <h3 style="color: var(--color-purple); font-size: 16px; margin-bottom: 8px;">🎮 GAME DEVELOPMENT LEARNING CIRCLE</h3>
+          <p>You conquered the 2D platformer peaks and reached the Unity flag portal!</p>
           <p style="margin-top: 6px; color: var(--color-gold);">Learn Unity, C#, Pygame, pixel art animation, and game mechanics with us!</p>
         `;
       }
