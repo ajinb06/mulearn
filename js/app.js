@@ -24,6 +24,9 @@ class App {
 
     this.initUI();
     this.initGlobalInput();
+
+    // Show initial landing screen
+    this.showScreen('landing');
   }
 
   initGlobalInput() {
