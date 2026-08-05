@@ -248,18 +248,16 @@ class App {
   }
 
   showScreen(screenId) {
+    // Synchronous DOM screen switch to prevent async race conditions
+    this.switchScreenContent(screenId);
+
+    // Quick visual curtain flash
     const curtain = document.getElementById('screen-fade-curtain');
-    
     if (curtain) {
       curtain.classList.add('faded');
       setTimeout(() => {
-        this.switchScreenContent(screenId);
-        setTimeout(() => {
-          curtain.classList.remove('faded');
-        }, 100);
-      }, 350);
-    } else {
-      this.switchScreenContent(screenId);
+        curtain.classList.remove('faded');
+      }, 150);
     }
   }
 
