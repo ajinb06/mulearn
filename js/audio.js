@@ -1,167 +1,133 @@
 /* ==========================================================================
-   μLearn SBC Audio Engine (Web Audio API Synthesizer)
+   μLearn SBC Web Audio Synthesizer
+   Procedural Sound Effects (Pickup, Jump, Hit, Victory, Hover, Click)
+   & 8-Bit Retro Ambient Background Music Loop
    ========================================================================== */
 
 class SoundEngine {
   constructor() {
     this.ctx = null;
-    this.enabled = true;
-    this.sfxVolume = 0.8;
-    this.musicVolume = 0.5;
+    this.isMuted = false;
     this.bgmTimer = null;
-    this.isPlayingBgm = false;
-    this.unlocked = false;
-
-    this.setupUnlockListeners();
-  }
-
-  setupUnlockListeners() {
-    const unlock = () => {
-      this.init();
-      if (this.ctx && this.ctx.state === 'suspended') {
-        this.ctx.resume().then(() => {
-          this.unlocked = true;
-        });
-      } else {
-        this.unlocked = true;
-      }
-    };
-    window.addEventListener('pointerdown', unlock, { once: true });
-    window.addEventListener('keydown', unlock, { once: true });
+    this.bgmPlaying = false;
+    this.bgmNoteIdx = 0;
   }
 
   init() {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) this.ctx = new AudioCtx();
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+      }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
     }
   }
 
   toggleMute() {
-    this.enabled = !this.enabled;
-    if (!this.enabled) this.stopBGM();
-    return !this.enabled;
+    this.isMuted = !this.isMuted;
+    if (this.isMuted) {
+      this.stopBGM();
+    } else {
+      this.startBGM();
+    }
+    return this.isMuted;
   }
 
-  playTone(freq, type = 'square', duration = 0.1, startDelay = 0, volMultiplier = 1) {
-    if (!this.enabled || !this.ctx) return;
+  playTone(freq, type = 'sine', duration = 0.1, delay = 0, gainVal = 0.1) {
+    if (this.isMuted) return;
     this.init();
+    if (!this.ctx) return;
 
     try {
-      const now = this.ctx.currentTime + startDelay;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
 
       osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
 
-      const finalVol = Math.max(0.0001, this.sfxVolume * volMultiplier * 0.12);
-      gain.gain.setValueAtTime(finalVol, now);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      gain.gain.setValueAtTime(gainVal, this.ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + delay + duration);
 
       osc.connect(gain);
       gain.connect(this.ctx.destination);
 
-      osc.start(now);
-      osc.stop(now + duration);
+      osc.start(this.ctx.currentTime + delay);
+      osc.stop(this.ctx.currentTime + delay + duration);
     } catch (e) {
-      // Audio error fallback
+      // Graceful fallback
     }
   }
 
-  playJump() {
-    if (!this.enabled) return;
-    this.init();
-    try {
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(140, now);
-      osc.frequency.exponentialRampToValueAtTime(420, now + 0.12);
+  playHover() {
+    this.playTone(440, 'triangle', 0.04, 0, 0.03);
+  }
 
-      gain.gain.setValueAtTime(this.sfxVolume * 0.15, now);
-      gain.gain.linearRampToValueAtTime(0.001, now + 0.12);
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.12);
-    } catch(e) {}
+  playClick() {
+    this.playTone(880, 'square', 0.06, 0, 0.08);
   }
 
   playPickup() {
-    this.playTone(523.25, 'triangle', 0.08, 0);
-    this.playTone(659.25, 'triangle', 0.08, 0.06);
-    this.playTone(783.99, 'triangle', 0.14, 0.12);
+    this.playTone(523.25, 'square', 0.06, 0, 0.1);
+    this.playTone(659.25, 'square', 0.06, 0.06, 0.1);
+    this.playTone(783.99, 'square', 0.12, 0.12, 0.1);
+  }
+
+  playJump() {
+    if (this.isMuted) return;
+    this.init();
+    if (!this.ctx) return;
+    try {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(150, this.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(600, this.ctx.currentTime + 0.15);
+      gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + 0.15);
+    } catch (e) {}
   }
 
   playHit() {
-    if (!this.enabled) return;
-    this.init();
-    try {
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(220, now);
-      osc.frequency.linearRampToValueAtTime(50, now + 0.2);
-
-      gain.gain.setValueAtTime(this.sfxVolume * 0.2, now);
-      gain.gain.linearRampToValueAtTime(0.001, now + 0.2);
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.2);
-    } catch(e) {}
+    this.playTone(120, 'sawtooth', 0.2, 0, 0.25);
+    this.playTone(80, 'sawtooth', 0.2, 0.05, 0.25);
   }
 
   playVictory() {
     const notes = [523.25, 659.25, 783.99, 1046.50];
-    notes.forEach((note, idx) => {
-      this.playTone(note, 'square', 0.18, idx * 0.12, 1.2);
+    notes.forEach((freq, idx) => {
+      this.playTone(freq, 'triangle', 0.18, idx * 0.12, 0.15);
     });
   }
 
-  playClick() {
-    this.playTone(750, 'square', 0.04);
-  }
-
   startBGM() {
-    if (this.isPlayingBgm) return;
+    if (this.bgmPlaying || this.isMuted) return;
     this.init();
-    this.isPlayingBgm = true;
+    if (!this.ctx) return;
 
-    const melody = [
-      261.63, 329.63, 392.00, 523.25,
-      349.23, 440.00, 523.25, 698.46,
-      392.00, 493.88, 587.33, 783.99,
-      261.63, 392.00, 523.25, 329.63
-    ];
-    let noteIdx = 0;
+    this.bgmPlaying = true;
+    const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 349.23];
+    this.bgmNoteIdx = 0;
 
     this.bgmTimer = setInterval(() => {
-      if (!this.enabled || !this.isPlayingBgm) return;
-      const freq = melody[noteIdx % melody.length];
-      this.playTone(freq, 'triangle', 0.14, 0, this.musicVolume * 0.4);
-      noteIdx++;
-    }, 240);
+      if (!this.bgmPlaying || this.isMuted) return;
+      const freq = notes[this.bgmNoteIdx % notes.length];
+      this.playTone(freq, 'triangle', 0.2, 0, 0.025);
+      this.bgmNoteIdx++;
+    }, 400);
   }
 
   stopBGM() {
-    this.isPlayingBgm = false;
+    this.bgmPlaying = false;
     if (this.bgmTimer) {
       clearInterval(this.bgmTimer);
       this.bgmTimer = null;
     }
-  }
-
-  toggleSound(enable) {
-    this.enabled = enable;
-    if (!enable) this.stopBGM();
   }
 }
 

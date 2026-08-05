@@ -1,6 +1,6 @@
 /* ==========================================================================
    μLearn SBC Main Application State & Navigation Manager
-   Handles screens, mini-games, modals, audio, fast-track skip & victory links
+   Handles screens, screen transitions, audio hover SFX & background music
    ========================================================================== */
 
 class App {
@@ -23,10 +23,24 @@ class App {
     this.pendingWebScore = 0;
 
     this.initUI();
+    this.initAudioTriggers();
     this.initGlobalInput();
 
     // Show initial landing screen
     this.showScreen('landing');
+  }
+
+  initAudioTriggers() {
+    // Attach Hover & Click SFX to all interactive buttons
+    const interactiveButtons = document.querySelectorAll('button, .pixel-btn-indie, .pixel-btn-icon, .pixel-btn-small');
+    interactiveButtons.forEach(btn => {
+      btn.addEventListener('mouseenter', () => {
+        if (window.soundEngine) window.soundEngine.playHover();
+      });
+      btn.addEventListener('click', () => {
+        if (window.soundEngine) window.soundEngine.playClick();
+      });
+    });
   }
 
   initGlobalInput() {
@@ -44,7 +58,10 @@ class App {
     const btnStart = document.getElementById('btn-start-game');
     if (btnStart) {
       btnStart.addEventListener('click', () => {
-        if (window.soundEngine) window.soundEngine.init();
+        if (window.soundEngine) {
+          window.soundEngine.init();
+          window.soundEngine.startBGM();
+        }
         this.startIntroDialogue();
       });
     }
@@ -231,6 +248,22 @@ class App {
   }
 
   showScreen(screenId) {
+    const curtain = document.getElementById('screen-fade-curtain');
+    
+    if (curtain) {
+      curtain.classList.add('faded');
+      setTimeout(() => {
+        this.switchScreenContent(screenId);
+        setTimeout(() => {
+          curtain.classList.remove('faded');
+        }, 100);
+      }, 350);
+    } else {
+      this.switchScreenContent(screenId);
+    }
+  }
+
+  switchScreenContent(screenId) {
     this.stopActiveGame();
 
     const screens = document.querySelectorAll('.screen');

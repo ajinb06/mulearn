@@ -59,6 +59,24 @@ body, html {
   background-size: 100% 4px;
 }
 
+/* Smooth Screen Fade Transition Curtain */
+#screen-fade-curtain {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  z-index: 900;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease-in-out;
+}
+
+#screen-fade-curtain.faded {
+  opacity: 1;
+}
+
 /* GAME CONTAINER */
 .game-viewport {
   position: relative;

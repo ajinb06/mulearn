@@ -1,6 +1,7 @@
 /* ==========================================================================
    μLearn SBC Campus Main Hub Engine
-   2D Top-Down RPG Village with Wooden Hanging Signs & Floating Prompts
+   2D Top-Down RPG Village with Falling Pixel Leaves, Water Shimmers,
+   Wooden Hanging Signs & Floating Contextual Prompts
    ========================================================================== */
 
 class CampusHub {
@@ -62,6 +63,19 @@ class CampusHub {
       }
     ];
 
+    // Living World Environment Particles (Falling Leaves)
+    this.leaves = [];
+    for (let i = 0; i < 24; i++) {
+      this.leaves.push({
+        x: Math.random() * 960,
+        y: Math.random() * 540,
+        speedX: Math.random() * 0.8 + 0.3,
+        speedY: Math.random() * 0.6 + 0.4,
+        size: Math.random() * 3 + 2,
+        color: Math.random() > 0.5 ? '#22c55e' : '#eab308'
+      });
+    }
+
     this.activePortal = null;
     this.activeNPC = null;
     this.isRunning = false;
@@ -112,6 +126,14 @@ class CampusHub {
 
     let dx = 0;
     let dy = 0;
+
+    // Update Falling Leaves
+    for (let leaf of this.leaves) {
+      leaf.x += leaf.speedX;
+      leaf.y += leaf.speedY;
+      if (leaf.x > this.canvas.width) leaf.x = 0;
+      if (leaf.y > this.canvas.height) leaf.y = 0;
+    }
 
     // Handle WASD & Arrow Key Movement
     if (input.isDown('w') || input.isDown('arrowup')) { dy -= 1; p.direction = 'up'; }
@@ -188,6 +210,12 @@ class CampusHub {
       this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
     }
 
+    // Draw Water Shimmer Ripple Reflections
+    const shimmerTime = Date.now() / 400;
+    this.ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+    this.ctx.fillRect(400 + Math.sin(shimmerTime) * 10, 480, 80, 3);
+    this.ctx.fillRect(520 + Math.cos(shimmerTime) * 12, 495, 60, 2);
+
     // Draw Building Portals & Wooden Hanging Signposts
     for (let b of this.buildings) {
       const pulse = Math.sin(Date.now() / 300) * 4;
@@ -249,6 +277,12 @@ class CampusHub {
       this.player.direction,
       this.player.isMoving ? Math.floor(Date.now() / 150) : 0
     );
+
+    // Draw Falling Pixel Leaves
+    for (let leaf of this.leaves) {
+      this.ctx.fillStyle = leaf.color;
+      this.ctx.fillRect(leaf.x, leaf.y, leaf.size, leaf.size);
+    }
   }
 }
 
