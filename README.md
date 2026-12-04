@@ -1,22 +1,22 @@
-# μLearn SBC Interactive Campus Village 🎮✨
+# μLearn SBC Interactive Campus Village 
 
 An interactive 16-bit pixel-art web experience built for **μLearn Sree Buddha College of Engineering (SBC)**. Explore the campus village, talk to lead developer mentors, experience Web Dev & Game Dev Learning Circle mini-games, or fast-track directly to official WhatsApp communities!
 
 ---
 
-## 🌟 Key Features
+## Key Features
 
-- **📍 Interactive 16-Bit Campus Village**: Walk around a top-down pixel village with wooden hanging signposts and floating contextual interaction prompts (`[E] Press E to Enter`).
-- **💬 Stardew Valley / Pokémon Style Dialogue System**: RPG typewriter dialogue box with dynamic 16-bit pixel mentor portraits and retro sound effects.
-- **🌐 Web Dev LC Pac-Man Cyber Maze**: Collect 30 HTML/CSS/JS tech packages while dodging authentic AI ghosts (Blinky Chaser, Pinky Interceptor, Clyde Flanker) with endless mode continue choice.
-- **🎮 Game Dev LC 2D Platformer**: Celeste/Mario style 2D platformer with parallax mountain background scrolling, moving platforms, animated spinning gold coins, jump/land dust particles, and pickup sparkles.
-- **⚡ Fast-Track LC Links**: Jump straight into the official μLearn SBC Web Dev LC & Game Dev LC WhatsApp groups at any time.
-- **🎵 Retro 8-Bit Web Audio Synth**: Procedural SFX and ambient background music without external asset dependencies.
-- **📺 CRT Scanline Toggle**: Retro CRT monitor filter overlay with audio and setting controls.
+- ** Interactive 16-Bit Campus Village**: Walk around a top-down pixel village with wooden hanging signposts and floating contextual interaction prompts (`[E] Press E to Enter`).
+- ** Stardew Valley / Pokémon Style Dialogue System**: RPG typewriter dialogue box with dynamic 16-bit pixel mentor portraits and retro sound effects.
+- ** Web Dev LC Pac-Man Cyber Maze**: Collect 30 HTML/CSS/JS tech packages while dodging authentic AI ghosts (Blinky Chaser, Pinky Interceptor, Clyde Flanker) with endless mode continue choice.
+- ** Game Dev LC 2D Platformer**: Celeste/Mario style 2D platformer with parallax mountain background scrolling, moving platforms, animated spinning gold coins, jump/land dust particles, and pickup sparkles.
+- ** Fast-Track LC Links**: Jump straight into the official μLearn SBC Web Dev LC & Game Dev LC WhatsApp groups at any time.
+- ** Retro 8-Bit Web Audio Synth**: Procedural SFX and ambient background music without external asset dependencies.
+- ** CRT Scanline Toggle**: Retro CRT monitor filter overlay with audio and setting controls.
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 - **Core**: HTML5, Vanilla JavaScript (ES6+), HTML5 Canvas 2D Engine
 - **Styling**: Vanilla CSS3 (Custom 16-bit Design System with CSS variables)
@@ -25,7 +25,7 @@ An interactive 16-bit pixel-art web experience built for **μLearn Sree Buddha C
 
 ---
 
-## 🚀 How to Run Locally
+## How to Run Locally
 
 ### Prerequisites
 - Any modern browser (Chrome, Firefox, Edge, Safari)
@@ -55,7 +55,7 @@ An interactive 16-bit pixel-art web experience built for **μLearn Sree Buddha C
 
 ---
 
-## 📂 Project Architecture
+##  Project Architecture
 
 ```
 mulearn/
@@ -77,14 +77,14 @@ mulearn/
 
 ---
 
-## 🤝 Learning Circles
+##  Learning Circles
 
-- **🌐 Web Development LC**: Learn HTML, CSS, JavaScript, React, Next.js & Web APIs!
-- **🎮 Game Development LC**: Learn Unity, C#, Pygame, Godot & Pixel Art Design!
+- ** Web Development LC**: Learn HTML, CSS, JavaScript, React, Next.js & Web APIs!
+- ** Game Development LC**: Learn Unity, C#, Pygame, Godot & Pixel Art Design!
 
 ---
 
-## ⭐ Credits & Acknowledgments
+## Credits & Acknowledgments
 
-Built with ❤️ for **μLearn Sree Buddha College of Engineering (SBC)**.
+Built with luv for **μLearn Sree Buddha College of Engineering (SBC)**.
 Special thanks to the μLearn SBC Web Dev & Game Dev Learning Circle teams!
